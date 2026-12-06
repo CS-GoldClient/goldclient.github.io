@@ -20,19 +20,22 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
     - Added launch options
         - `-force64bit` — force the 64-bit version
         - `-force32bit` — run the 32-bit version on 64-bit Windows
-- :zap: Implemented a new **OpenGL 3.1+** graphics renderer (Core Profile), the previous OpenGL 2.1 renderer remains available for video cards that do not support OpenGL 3.1+
+- :zap: Implemented new **OpenGL 3.1+** (Core Profile) and :windows: **Direct3D 11** graphics renderers [id:3f8d7c8]
+    - The previous OpenGL 2.1 renderer remains available for video cards without support for the new APIs
+    - On Windows, Direct3D 11 is offered automatically if the video card does not support OpenGL 3.1+
     - Added a trial run of the new renderer that falls back to OpenGL 2.1 if the choice is not confirmed
     - Added automatic fallback to OpenGL 2.1 after a crash in the new renderer
     - Added a check of GPU and driver support for the renderer
     - Added graphics quality presets: **Performance**, **Balanced**, **Quality**
     - Added per-pixel dynamic lighting and smooth light style animation in the **Quality** preset
-    - Added a shader cache for faster game startup (requires OpenGL 4.1 or the `GL_ARB_get_program_binary` extension)
+    - Shader compilation moved to the loading stage before the first connection and runs in batches so the window does not freeze on low-end PCs
+        - OpenGL 3.1+ uses a shader cache (requires OpenGL 4.1 or the `GL_ARB_get_program_binary` extension); without a cache, compilation runs once per launch
     - Implemented multithreaded rendering: frames are prepared on a dedicated render thread
         - Added ConVar `mat_queue_mode` (Default: -1 — automatic on 2+ cores)
     - Screenshots no longer freeze the picture: the render thread hands over the frame capture once it is ready, without stopping the drawing
         - This covers `screenshot`, `snapshot`, `startmovie` frames, `envmap`
     - Added launch options
-        - `-renderer gl21|gl31`, `-gl21`, `-gl31` — renderer for a single run
+        - `-renderer gl21|gl31|dx11`, `-gl21`, `-gl31`, `-dx11` — renderer for a single run
         - `-videolevel 0|1|2` — quality preset for a single run
 - Implemented :linux: **Linux x64** support (Ubuntu 20.04 or newer, glibc 2.29+)
     - Added the `hl.sh` launch script
@@ -90,11 +93,12 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
         - `mem_status`, `mem_checkpoint`, `mem_verify`, `mem_dump`, `mem_compact`, `mem_incremental_compact`, `fs_warning_level`, `con_min_severity`
     - Added launch options
         - `-gl_spirv`, `-gl_glsl140`, `-gl_syncread`, `-fs_report_long_reads`
+        - `-dx11_fl10`, `-dx11_warp`, `-dx11_debug`, `-dx11_nocboffsets` [id:3f8d7c8]
 - Rewrote the engine base components tier0/tier1/vstdlib: memory manager, logging, console variables
 
 #### :bug: Bug Fix {#fixes}
 
-- Fixed looping sounds playing unrelated sounds after a pitch change [pull=rehlds/ReGameDLL_CS/1185]
+- Fixed looping sounds playing unrelated sounds after a pitch change (@Nord1cWarr1or) [pull=rehlds/ReGameDLL_CS/1185]
 - Fixed demo recording in several game instances launched from the same folder: instances wrote the beginning of a demo to the shared `demoheader.dmf` file and overwrote each other, now each instance keeps it in memory [stockbug]
 - Fixed decals rendering without transparency on transparent textures (@dvla91315-lang) [issue=CS-GoldClient/tracker/131]
 - Restored the stock HUD message behavior changed in 2.5.7.0: frequently updated text no longer dims or pushes out DHUD messages (@WessTorn) (@razex404) [issue=CS-GoldClient/tracker/136] [issue=CS-GoldClient/tracker/137]
@@ -113,6 +117,7 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Fixed the demo player speed controls speeding up the game on a server, broken in 2.5.7.0 (@AliNemati13) [issue=CS-GoldClient/tracker/158]
 - Fixed camera compatibility with anti-cheats and demo scanners: the camera sway leaked into the view angles, so demos were falsely flagged as cheated
 - Fixed input loss and instability with `cl_cmdtickrate`: part of the movement commands never reached the server, which broke sgs and +strafe
+- Fixed extra burst-fire shots on the FAMAS and Glock during lag and command reprediction [id:3f8d7c8] [stockbug]
 
 #### Authors 1 {#authors}
 <!-- authors -->
