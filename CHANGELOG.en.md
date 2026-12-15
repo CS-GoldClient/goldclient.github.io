@@ -20,7 +20,7 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
     - Added launch options
         - `-force64bit` — force the 64-bit version
         - `-force32bit` — run the 32-bit version on 64-bit Windows
-- :zap: Implemented new **OpenGL 3.1+** (Core Profile) and :windows: **Direct3D 11** graphics renderers [id:3f8d7c8]
+- :zap: Implemented new **OpenGL 3.1+** (Core Profile), :windows: **Direct3D 11** and **Vulkan** graphics renderers [id:95f74ac]
     - The previous OpenGL 2.1 renderer remains available for video cards without support for the new APIs
     - On Windows, Direct3D 11 is offered automatically if the video card does not support OpenGL 3.1+
     - Added a trial run of the new renderer that falls back to OpenGL 2.1 if the choice is not confirmed
@@ -35,7 +35,7 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
     - Screenshots no longer freeze the picture: the render thread hands over the frame capture once it is ready, without stopping the drawing
         - This covers `screenshot`, `snapshot`, `startmovie` frames, `envmap`
     - Added launch options
-        - `-renderer gl21|gl31|dx11`, `-gl21`, `-gl31`, `-dx11` — renderer for a single run
+        - `-renderer gl21|gl31|dx11|vk`, `-gl21`, `-gl31`, `-dx11`, `-vk`, `-vulkan` — renderer for a single run [id:95f74ac]
         - `-videolevel 0|1|2` — quality preset for a single run
 - Implemented :linux: **Linux x64** support (Ubuntu 20.04 or newer, glibc 2.29+)
     - Added the `hl.sh` launch script
@@ -61,6 +61,10 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Optimized player model bone setup with SIMD instructions, added multithreaded bone setup
     - Added experimental ConVar `cl_threaded_bone_setup` (Default: 0 — off until testing is complete)
 - Optimized hitbox hit checks, reduced CPU load
+- Reduced input lag and evened out frame pacing with vertical sync: in fullscreen a frame waits until it is shown on screen instead of piling up in the driver queue [id:95f74ac]
+    - Added ConVar `gl_vsync_wait` for OpenGL: with `gl_vsync 1` in fullscreen, wait until the frame is shown, `0` — no wait (Default: 1)
+- Added smooth blending of player leg animation when switching between gaits [id:95f74ac]
+- Added ConVar `hud_saytext_x` — chat offset from the left edge of the screen (Default: 10) (@CirovicFG) [issue=CS-GoldClient/tracker/163] [id:95f74ac]
 - Added VPK archive support
 - Updated the MOTD browser (CEF 109), added https support
 - Replaced the sound and video playback components (Miles and Bink) with FFmpeg
@@ -86,14 +90,16 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Added `timedemo` results logging to `timedemo.log`
     - Added commands
         - `timedemoquit`
-- Added technical ConVars, commands and launch options for debugging
+- `startmovie` frames are saved to a separate folder `screenshots/<movie name>` [id:95f74ac]
+- The graphics API is shown in the window title and on the profiler graph [id:95f74ac]
+- Added technical ConVars, commands and launch options for debugging [id:95f74ac]
     - Added ConVars
-        - `mem_watch`, `r_drawworld`, `r_drawdecals`, `r_drawbatchdecals`, `mat_depthbias_decal`, `mat_slopescaledepthbias_decal`
+        - `mem_watch`, `r_drawworld`, `r_drawdecals`, `r_drawbatchdecals`, `mat_depthbias_decal`, `mat_slopescaledepthbias_decal`, `mat_wireframe`, `mat_drawflat`
     - Added commands
         - `mem_status`, `mem_checkpoint`, `mem_verify`, `mem_dump`, `mem_compact`, `mem_incremental_compact`, `fs_warning_level`, `con_min_severity`
     - Added launch options
         - `-gl_spirv`, `-gl_glsl140`, `-gl_syncread`, `-fs_report_long_reads`
-        - `-dx11_fl10`, `-dx11_warp`, `-dx11_debug`, `-dx11_nocboffsets` [id:3f8d7c8]
+        - `-dx11_fl10`, `-dx11_warp`, `-dx11_debug`, `-dx11_nocboffsets`
 - Rewrote the engine base components tier0/tier1/vstdlib: memory manager, logging, console variables
 
 #### :bug: Bug Fix {#fixes}
@@ -114,17 +120,22 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Fixed `HudTextArgs` arguments getting mixed up: a long argument overwrote its neighbours, and a new message got the arguments of the previous one
 - Fixed missing avatars of Steam players when Steam briefly stopped responding: the avatar did not show up until the game was restarted (@Nord1cWarr1or) [issue=CS-GoldClient/tracker/146]
 - Fixed a crash on exiting the game while avatars were loading
+- Fixed missing avatars of Steam players who are not on the friends list: the Steam client stopped loading them by itself [issue=ValveSoftware/halflife/4043] [id:95f74ac] [stockbug]
 - Fixed the demo player speed controls speeding up the game on a server, broken in 2.5.7.0 (@AliNemati13) [issue=CS-GoldClient/tracker/158]
 - Fixed camera compatibility with anti-cheats and demo scanners: the camera sway leaked into the view angles, so demos were falsely flagged as cheated
 - Fixed input loss and instability with `cl_cmdtickrate`: part of the movement commands never reached the server, which broke sgs and +strafe
 - Fixed extra burst-fire shots on the FAMAS and Glock during lag and command reprediction [id:3f8d7c8] [stockbug]
+- Fixed player model jitter when `cl_updaterate` is higher than the server's `sv_maxupdaterate` (@hajimura) [id:95f74ac] [stockbug]
+- Fixed the assembly of files downloaded from a server: with packet loss and resends a file could be put together from mixed-up parts, and the game crashed on loading such a model [id:95f74ac] [stockbug]
+    - A model already damaged this way loads without a crash, and missing textures are shown as a pink and black checkerboard, as with missing textures on a map
+- Fixed a crash on a quick reconnect to a server [id:95f74ac] [stockbug]
 
 #### Authors 1 {#authors}
 <!-- authors -->
 
 - s1lent ([@s1lent](https://github.com/s1lentq))
 
-#### Testers 9 {#testers}
+#### Testers 12 {#testers}
 <!-- testers -->
 
 - zayzox ([@zayzox](https://github.com/zayzox))
@@ -136,6 +147,9 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - ted0tw ([@ted0tw](https://github.com/ted0tw))
 - Nord1cWarr1or ([@Nord1cWarr1or](https://github.com/Nord1cWarr1or))
 - AliNemati13 ([@AliNemati13](https://github.com/AliNemati13))
+- CirovicFG ([@CirovicFG](https://github.com/CirovicFG))
+- Aleksandr351 ([@Aleksandr351](https://github.com/Aleksandr351))
+- hajimura ([@hajimura](https://github.com/hajimura))
 
 ## 2.5.7.0 (2026-07-05)
 

@@ -65,5 +65,7 @@ hide_table_of_contents: true
 * [ted0tw](https://github.com/ted0tw)
 * [denyamad](https://steamcommunity.com/id/denyamad)
 * [AliNemati13](https://github.com/AliNemati13)
+* [CirovicFG](https://github.com/CirovicFG)
+* [Aleksandr351](https://github.com/Aleksandr351)
 
 </div>
