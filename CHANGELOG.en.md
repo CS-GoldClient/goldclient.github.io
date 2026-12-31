@@ -20,13 +20,14 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
     - Added launch options
         - `-force64bit` — force the 64-bit version
         - `-force32bit` — run the 32-bit version on 64-bit Windows
-- :zap: Implemented new **OpenGL 3.1+** (Core Profile), :windows: **Direct3D 11** and **Vulkan** graphics renderers [id:95f74ac]
+- :zap: Implemented new **OpenGL 3.1+** (Core Profile), :windows: **Direct3D 11** and **Vulkan** graphics renderers [id:0765851]
     - The previous OpenGL 2.1 renderer remains available for video cards without support for the new APIs
     - On Windows, Direct3D 11 is offered automatically if the video card does not support OpenGL 3.1+
     - Added a trial run of the new renderer that falls back to OpenGL 2.1 if the choice is not confirmed
     - Added automatic fallback to OpenGL 2.1 after a crash in the new renderer
     - Added a check of GPU and driver support for the renderer
     - Added graphics quality presets: **Performance**, **Balanced**, **Quality**
+    - Added performance testing to the graphics settings
     - Added per-pixel dynamic lighting and smooth light style animation in the **Quality** preset
     - Shader compilation moved to the loading stage before the first connection and runs in batches so the window does not freeze on low-end PCs
         - OpenGL 3.1+ uses a shader cache (requires OpenGL 4.1 or the `GL_ARB_get_program_binary` extension); without a cache, compilation runs once per launch
@@ -67,6 +68,7 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Added ConVar `hud_saytext_x` — chat offset from the left edge of the screen (Default: 10) (@CirovicFG) [issue=CS-GoldClient/tracker/163] [id:95f74ac]
 - Added VPK archive support
 - Updated the MOTD browser (CEF 109), added https support
+    - Added an error page with the reason and a "Reload" button instead of a white window if a site did not open [id:0765851]
 - Replaced the sound and video playback components (Miles and Bink) with FFmpeg
 - Added the `logs/goldclient.log` log for bug reports, configured with the `logging.cfg` config
     - Added launch options
@@ -129,6 +131,13 @@ Version **2.5.7.0** remains the last one for Windows XP and Vista: on these syst
 - Fixed the assembly of files downloaded from a server: with packet loss and resends a file could be put together from mixed-up parts, and the game crashed on loading such a model [id:95f74ac] [stockbug]
     - A model already damaged this way loads without a crash, and missing textures are shown as a pink and black checkerboard, as with missing textures on a map
 - Fixed a crash on a quick reconnect to a server [id:95f74ac] [stockbug]
+- Fixed in the new renderers: flickering of distant models, invisible ramps and blocks on some servers, black and striped surfaces on some maps [id:0765851]
+- Fixed camera stutter when the FPS is above `cl_cmdtickrate` [id:0765851]
+- Fixed the sound and animation of another weapon when shooting after a server change [id:0765851] [stockbug]
+- Fixed the game window freezing while a map loads from a slow disk [id:0765851]
+- Fixed the game freezing on playback of some looped sounds [id:0765851] [stockbug]
+- Fixed a freeze on exiting the game when the Steam client does not respond [id:0765851]
+- Fixed crashes on repeating mp3 music, on watching demos on x64, on some maps and models, and on Intel Haswell graphics [id:0765851]
 
 #### Authors 1 {#authors}
 <!-- authors -->
